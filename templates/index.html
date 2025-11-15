@@ -1,0 +1,448 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto">
+    <!-- Hero Section -->
+    <div class="text-center mb-12">
+        <h1 class="text-4xl md:text-5xl font-bold text-gray-800 mb-4">
+            AI-Powered Crop Disease Detection
+        </h1>
+        <p class="text-xl text-gray-600 mb-8">
+            Upload a photo of your crop to get instant disease diagnosis and treatment recommendations
+        </p>
+    </div>
+
+    <!-- Upload Section -->
+    <div class="bg-white rounded-lg card-shadow p-8 mb-8">
+        <form id="upload-form" enctype="multipart/form-data">
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- Left: Image Upload -->
+                <div>
+                    <label class="block text-lg font-semibold text-gray-700 mb-4">
+                        Upload Crop Image
+                    </label>
+                    
+                    <div id="drop-zone" class="border-4 border-dashed border-gray-300 rounded-lg p-8 text-center cursor-pointer hover:border-purple-500 transition">
+                        <svg class="w-16 h-16 mx-auto text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                        </svg>
+                        <p class="text-gray-600 mb-2">Click to upload or drag and drop</p>
+                        <p class="text-sm text-gray-500">PNG, JPG, JPEG up to 16MB</p>
+                        <input type="file" id="image-input" name="image" accept="image/*" class="hidden" required>
+                    </div>
+
+                    <div id="preview-container" class="mt-4 hidden">
+                        <img id="image-preview" class="w-full rounded-lg shadow-md" alt="Preview">
+                        <button type="button" id="remove-image" class="mt-2 text-red-600 hover:text-red-800">
+                            Remove Image
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right: Metadata -->
+                <div>
+                    <label class="block text-lg font-semibold text-gray-700 mb-4">
+                        Additional Information
+                    </label>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Crop Type (Optional)</label>
+                            <select name="crop_type" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                                <option value="">Select crop type (optional)</option>
+                                <option value="Rice">Rice</option>
+                                <option value="Wheat">Wheat</option>
+                                <option value="Potato">Potato</option>
+                                <option value="Tomato">Tomato</option>
+                                <option value="Cotton">Cotton</option>
+                                <option value="Sugarcane">Sugarcane</option>
+                                <option value="Maize">Maize</option>
+                                <option value="Onion">Onion</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-8 text-center">
+                <button type="submit" id="submit-btn" 
+                        class="gradient-bg text-white px-8 py-3 rounded-lg text-lg font-semibold hover:opacity-90 transition disabled:opacity-50 disabled:cursor-not-allowed">
+                    Analyze Crop
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Loading State -->
+    <div id="loading" class="hidden bg-white rounded-lg card-shadow p-8 text-center">
+        <div class="spinner mx-auto mb-4"></div>
+        <h3 class="text-xl font-semibold text-gray-800 mb-2">Analyzing Your Crop...</h3>
+        <p class="text-gray-600">Our AI agents are processing the image. This may take a few moments.</p>
+        <div class="mt-4 text-left max-w-md mx-auto">
+            <div class="space-y-2 text-sm text-gray-600">
+                <p>✓ Vision Agent: Detecting diseases...</p>
+                <p>✓ Agronomy Agent: Generating recommendations...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results Section -->
+    <div id="results" class="hidden">
+        <!-- Results will be dynamically inserted here -->
+    </div>
+
+    <!-- Features Section -->
+    <div class="grid md:grid-cols-3 gap-6 mt-12">
+        <div class="bg-white rounded-lg p-6 card-shadow text-center">
+            <div class="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <svg class="w-8 h-8 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+            </div>
+            <h3 class="text-xl font-semibold mb-2">Accurate Detection</h3>
+            <p class="text-gray-600">AI-powered disease identification with high accuracy using Google Gemini</p>
+        </div>
+
+        <div class="bg-white rounded-lg p-6 card-shadow text-center">
+            <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                </svg>
+            </div>
+            <h3 class="text-xl font-semibold mb-2">Instant Results</h3>
+            <p class="text-gray-600">Get diagnosis and treatment recommendations in seconds</p>
+        </div>
+
+        <div class="bg-white rounded-lg p-6 card-shadow text-center">
+            <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                </svg>
+            </div>
+            <h3 class="text-xl font-semibold mb-2">Detailed Reports</h3>
+            <p class="text-gray-600">Comprehensive analysis with actionable insights</p>
+        </div>
+    </div>
+
+    <div class="mt-12 grid md:grid-cols-3 gap-6">
+        <div class="md:col-span-2 bg-white rounded-lg p-6 card-shadow">
+            <h2 class="text-2xl font-bold text-gray-800 mb-4">AgriVision Chat Assistant</h2>
+            <div id="chat-messages" class="min-h-[14rem] max-h-[60vh] overflow-y-auto border border-gray-200 rounded-lg p-4 bg-gray-50 mb-4"></div>
+            <div class="flex gap-3">
+                <input id="chat-input" type="text" class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent" placeholder="Ask any question about your crops, diseases, or treatments" />
+                <button id="chat-send" type="button" class="gradient-bg text-white px-4 py-2 rounded-lg font-semibold hover:opacity-90 transition disabled:opacity-50 disabled:cursor-not-allowed">Send</button>
+            </div>
+        </div>
+        <div class="bg-white rounded-lg p-6 card-shadow">
+            <h3 class="text-xl font-semibold mb-2">How this assistant helps</h3>
+            <p class="text-gray-600 mb-2">Ask follow-up questions about your diagnosis, crop care, and preventive measures.</p>
+            <p class="text-gray-600">The assistant remembers your current conversation so you can chat naturally without repeating context.</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    const dropZone = document.getElementById('drop-zone');
+    const imageInput = document.getElementById('image-input');
+    const previewContainer = document.getElementById('preview-container');
+    const imagePreview = document.getElementById('image-preview');
+    const removeImageBtn = document.getElementById('remove-image');
+    const uploadForm = document.getElementById('upload-form');
+    const loadingDiv = document.getElementById('loading');
+    const resultsDiv = document.getElementById('results');
+    const submitBtn = document.getElementById('submit-btn');
+
+    // Click to upload
+    dropZone.addEventListener('click', () => imageInput.click());
+
+    // Drag and drop
+    dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('border-purple-500');
+    });
+
+    dropZone.addEventListener('dragleave', () => {
+        dropZone.classList.remove('border-purple-500');
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('border-purple-500');
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            imageInput.files = files;
+            previewImage(files[0]);
+        }
+    });
+
+    // Preview image
+    imageInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            previewImage(file);
+        }
+    });
+
+    function previewImage(file) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            imagePreview.src = e.target.result;
+            previewContainer.classList.remove('hidden');
+            dropZone.classList.add('hidden');
+        };
+        reader.readAsDataURL(file);
+    }
+
+    // Remove image
+    removeImageBtn.addEventListener('click', () => {
+        imageInput.value = '';
+        previewContainer.classList.add('hidden');
+        dropZone.classList.remove('hidden');
+        resultsDiv.classList.add('hidden');
+    });
+
+    // Form submission
+    uploadForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const formData = new FormData(uploadForm);
+
+        // Show loading
+        uploadForm.classList.add('hidden');
+        loadingDiv.classList.remove('hidden');
+        resultsDiv.classList.add('hidden');
+        submitBtn.disabled = true;
+
+        try {
+            const response = await fetch('/upload', {
+                method: 'POST',
+                body: formData
+            });
+
+            const data = await response.json();
+
+            loadingDiv.classList.add('hidden');
+
+            if (response.ok && data.status === 'success') {
+                displayResults(data);
+            } else {
+                displayError(data.error || 'An error occurred');
+            }
+        } catch (error) {
+            loadingDiv.classList.add('hidden');
+            displayError('Network error: ' + error.message);
+        } finally {
+            submitBtn.disabled = false;
+        }
+    });
+
+    function displayResults(data) {
+        const vision = data.vision || {};
+        const advice = data.advice || {};
+
+        const severityColors = {
+            'None': 'bg-green-100 text-green-800',
+            'Mild': 'bg-yellow-100 text-yellow-800',
+            'Moderate': 'bg-orange-100 text-orange-800',
+            'Severe': 'bg-red-100 text-red-800',
+            'Critical': 'bg-red-200 text-red-900'
+        };
+
+        const severityColor = severityColors[vision.severity] || 'bg-gray-100 text-gray-800';
+
+        let html = `
+        <div class="bg-white rounded-lg card-shadow p-8">
+            <!-- Disease Info -->
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">Diagnosis Results</h2>
+                
+                <div class="grid md:grid-cols-2 gap-6 mb-6">
+                    <div>
+                        <p class="text-sm text-gray-600 mb-2">Disease Detected</p>
+                        <p class="text-2xl font-bold ${vision.is_healthy ? 'text-green-600' : 'text-red-600'}">
+                            ${vision.disease_name || 'Unknown'}
+                        </p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-600 mb-2">Severity Level</p>
+                        <span class="px-4 py-2 rounded-full ${severityColor} font-semibold">
+                            ${vision.severity || 'Unknown'}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-4 mb-6">
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <p class="text-sm text-gray-600 mb-1">Affected Crop</p>
+                        <p class="font-semibold">${vision.affected_crop || 'N/A'}</p>
+                    </div>
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <p class="text-sm text-gray-600 mb-1">Confidence Score</p>
+                        <p class="font-semibold">${vision.confidence || 0}%</p>
+                    </div>
+                </div>
+
+                <div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-6">
+                    <p class="text-sm font-semibold text-blue-800 mb-2">Symptoms Observed:</p>
+                    <p class="text-blue-700">${vision.symptoms_observed || 'No symptoms detected'}</p>
+                </div>
+            </div>
+
+            <!-- Treatment Recommendations -->
+            ${advice.disease_summary ? `
+            <div class="mb-8">
+                <h3 class="text-2xl font-bold text-gray-800 mb-4">Treatment Recommendations</h3>
+                
+                <div class="bg-yellow-50 border-l-4 border-yellow-500 p-4 mb-6">
+                    <p class="text-yellow-800">${advice.disease_summary}</p>
+                </div>
+
+                ${advice.immediate_actions ? `
+                <div class="mb-6">
+                    <h4 class="font-semibold text-lg mb-3">Immediate Actions:</h4>
+                    <ul class="space-y-2">
+                        ${advice.immediate_actions.map(action => `
+                            <li class="flex items-start">
+                                <svg class="w-5 h-5 text-green-500 mt-1 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                                </svg>
+                                <span>${action}</span>
+                            </li>
+                        `).join('')}
+                    </ul>
+                </div>
+                ` : ''}
+
+                ${advice.treatment_steps ? `
+                <div class="mb-6">
+                    <h4 class="font-semibold text-lg mb-3">Treatment Steps:</h4>
+                    <div class="space-y-3">
+                        ${advice.treatment_steps.map(step => `
+                            <div class="bg-gray-50 p-4 rounded-lg">
+                                <p class="font-semibold text-purple-600">Step ${step.step}: ${step.action}</p>
+                                <p class="text-sm text-gray-600 mt-1">Timing: ${step.timing}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+                ` : ''}
+
+                ${advice.recommended_products ? `
+                <div class="mb-6">
+                    <h4 class="font-semibold text-lg mb-3">Recommended Products:</h4>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        ${advice.recommended_products.map(product => `
+                            <div class="border border-gray-200 p-4 rounded-lg">
+                                <p class="font-semibold">${product.name}</p>
+                                <p class="text-sm text-gray-600">Type: ${product.type}</p>
+                                <p class="text-sm text-gray-600 mt-1">${product.application}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+                ` : ''}
+            </div>
+            ` : ''}
+
+            <!-- Action Buttons -->
+            <div class="flex gap-4 mt-8">
+                <button onclick="window.print()" class="flex-1 bg-gray-600 text-white px-6 py-3 rounded-lg hover:bg-gray-700 transition">
+                    Print Report
+                </button>
+                <button onclick="location.reload()" class="flex-1 gradient-bg text-white px-6 py-3 rounded-lg hover:opacity-90 transition">
+                    Analyze Another Image
+                </button>
+            </div>
+        </div>
+        `;
+
+        resultsDiv.innerHTML = html;
+        resultsDiv.classList.remove('hidden');
+        
+        // Scroll to results
+        resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function displayError(message) {
+        resultsDiv.innerHTML = `
+        <div class="bg-red-50 border-l-4 border-red-500 p-6 rounded-lg">
+            <div class="flex items-center mb-2">
+                <svg class="w-6 h-6 text-red-500 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path>
+                </svg>
+                <h3 class="text-lg font-semibold text-red-800">Error</h3>
+            </div>
+            <p class="text-red-700">${message}</p>
+            <button onclick="location.reload()" class="mt-4 bg-red-600 text-white px-6 py-2 rounded-lg hover:bg-red-700 transition">
+                Try Again
+            </button>
+        </div>
+        `;
+        resultsDiv.classList.remove('hidden');
+        uploadForm.classList.remove('hidden');
+    }
+
+    const chatInput = document.getElementById('chat-input');
+    const chatSend = document.getElementById('chat-send');
+    const chatMessages = document.getElementById('chat-messages');
+
+    if (chatInput && chatSend && chatMessages) {
+        chatSend.addEventListener('click', sendChatMessage);
+        chatInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendChatMessage();
+            }
+        });
+    }
+
+    async function sendChatMessage() {
+        const text = chatInput.value.trim();
+        if (!text) {
+            return;
+        }
+        appendMessage('user', text);
+        chatInput.value = '';
+        chatSend.disabled = true;
+
+        try {
+            const response = await fetch('/chat/message', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ message: text }),
+            });
+
+            const data = await response.json();
+
+            if (response.ok && data.reply) {
+                appendMessage('assistant', data.reply);
+            } else {
+                appendMessage('assistant', data.error || 'An error occurred. Please try again.');
+            }
+        } catch (error) {
+            appendMessage('assistant', 'Network error. Please try again.');
+        } finally {
+            chatSend.disabled = false;
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+    }
+
+    function appendMessage(role, text) {
+        const container = document.createElement('div');
+        container.className = role === 'user' ? 'flex justify-end mb-2' : 'flex justify-start mb-2';
+
+        const bubble = document.createElement('div');
+        bubble.className = role === 'user'
+            ? 'max-w-lg md:max-w-2xl bg-green-500 text-white px-3 py-2 rounded-lg'
+            : 'max-w-lg md:max-w-2xl bg-gray-200 text-gray-900 px-3 py-2 rounded-lg';
+        bubble.textContent = text;
+
+        container.appendChild(bubble);
+        chatMessages.appendChild(container);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}About - AgriVision{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <div class="bg-white rounded-lg card-shadow p-8">
+        <h1 class="text-4xl font-bold text-gray-800 mb-6">About AgriVision</h1>
+        
+        <p class="text-gray-700 mb-6 text-lg">
+            AgriVision is an AI-powered agricultural assistant designed to help farmers detect and treat crop diseases quickly and effectively.
+        </p>
+
+        <h2 class="text-2xl font-bold text-gray-800 mb-4">Multi-Agent Architecture</h2>
+        
+        <div class="space-y-4 mb-8">
+            <div class="bg-purple-50 p-4 rounded-lg">
+                <h3 class="font-semibold text-lg mb-2">🔍 Vision Agent</h3>
+                <p class="text-gray-700">Analyzes crop images using Gemini AI to detect diseases and assess severity</p>
+            </div>
+            
+            <div class="bg-green-50 p-4 rounded-lg">
+                <h3 class="font-semibold text-lg mb-2">🌱 Agronomy Agent</h3>
+                <p class="text-gray-700">Generates treatment recommendations and preventive measures</p>
+            </div>
+            
+        </div>
+
+        <h2 class="text-2xl font-bold text-gray-800 mb-4">Technology Stack</h2>
+        <ul class="list-disc list-inside space-y-2 text-gray-700 mb-8">
+            <li>Google Gemini 2.0 Flash for AI inference</li>
+            <li>Google ADK for multi-agent orchestration</li>
+            <li>Flask web framework</li>
+            <li>TailwindCSS for modern UI</li>
+        </ul>
+
+        <div class="bg-gradient-to-r from-purple-100 to-blue-100 p-6 rounded-lg">
+            <h3 class="font-semibold text-lg mb-2">Built for Farmers</h3>
+            <p class="text-gray-700">
+                Empowering Indian farmers with AI technology to improve crop health and increase yields.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
